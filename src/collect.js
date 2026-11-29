@@ -30,7 +30,9 @@ export function compactScore(s) {
     bpm: b.bpm,
     mods,
     pp: s.pp ?? 0,
-    accuracy: s.accuracy,
+    accuracy: s.accuracy, // 0–1
+    rank: s.rank, // XH, X, SH, S, A, B, C, D
+    misses: s.statistics ? (s.statistics.miss ?? s.statistics.count_miss ?? 0) : null, // statistics omit zero counts
   };
 }
 

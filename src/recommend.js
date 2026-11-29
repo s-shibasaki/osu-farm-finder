@@ -26,6 +26,24 @@ export function speedOf(mods) {
   return 'NM';
 }
 
+// API ranks: XH/X = SS, SH/S = S (H = silver, played with HD or FL). F (failed) never appears in top scores.
+const GRADES = ['SS', 'S', 'A', 'B', 'C', 'D'];
+export function gradeOf(rank) {
+  return { XH: 'SS', X: 'SS', SH: 'S' }[rank] ?? rank;
+}
+
+// The grade in the middle when the players' grades are lined up from best to worst.
+function medianGrade(counts) {
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  let seen = 0;
+  for (const r of GRADES) {
+    seen += counts.get(r) ?? 0;
+    if (seen * 2 >= total) return r;
+  }
+  return null;
+}
+
 const median = (xs) => {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -115,12 +133,18 @@ export function recommend(data, opts = {}) {
       seen.add(key);
       let g = groups.get(key);
       if (!g) {
-        g = { key, speed, map: s, players: 0, weight: 0, pps: [], mods: new Map() };
+        g = { key, speed, map: s, players: 0, weight: 0, pps: [], accs: [], misses: [], ranks: new Map(), mods: new Map() };
         groups.set(key, g);
       }
       g.players++;
       g.weight += n.similarity;
       g.pps.push(s.pp);
+      if (s.accuracy != null) g.accs.push(s.accuracy * 100);
+      if (s.misses != null) g.misses.push(s.misses);
+      if (s.rank) {
+        const r = gradeOf(s.rank);
+        g.ranks.set(r, (g.ranks.get(r) ?? 0) + 1);
+      }
       const label = s.mods.length ? s.mods.join('') : 'NM';
       g.mods.set(label, (g.mods.get(label) ?? 0) + 1);
     }
@@ -168,6 +192,12 @@ export function recommend(data, opts = {}) {
       sameSongInMyBest: !myMaps.has(m.beatmapId) && mySets.has(m.beatmapsetId),
       rankIfAdded: rankIfAdded(medianPp), // where the median pp would land in your top scores
       ppGain: Math.round(gainFor(m.beatmapId, medianPp) * 10) / 10, // how much your total pp would rise
+      // What the similar players' scores on this map looked like (a guide to the accuracy needed).
+      // Scores cached by older versions have no rank or miss count, so these can be null.
+      medianAcc: g.accs.length ? Math.round(median(g.accs) * 100) / 100 : null,
+      medianMisses: g.misses.length ? Math.round(median(g.misses)) : null,
+      medianRank: medianGrade(g.ranks),
+      ranks: GRADES.filter((r) => g.ranks.has(r)).map((r) => ({ rank: r, count: g.ranks.get(r) })),
       // rise × share of similar players who have this map (a rough "how likely you can get it")
       expectedGain: Math.round(((gainFor(m.beatmapId, medianPp) * g.players) / similar.length) * 100) / 100,
     });

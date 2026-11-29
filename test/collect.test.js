@@ -40,6 +40,15 @@ test('compactScore drops CL and keeps needed fields', () => {
   const s = compactScore({ pp: 100, accuracy: 0.99, mods: [{ acronym: 'CL' }, { acronym: 'HD' }], beatmap: { id: 5, version: 'X', difficulty_rating: 5, total_length: 60, bpm: 200 }, beatmapset: { id: 6, artist: 'a', title: 't' } });
   assert.deepEqual(s.mods, ['HD']);
   assert.equal(s.beatmapId, 5); assert.equal(s.beatmapsetId, 6);
+  assert.equal(s.accuracy, 0.99);
+  assert.equal(s.misses, null); // no statistics at all -> unknown
+});
+
+test('compactScore keeps rank and misses (new and old statistics formats)', () => {
+  const base = { pp: 1, mods: [], beatmap: { id: 1 }, beatmapset: { id: 1 } };
+  assert.equal(compactScore({ ...base, rank: 'A', statistics: { great: 300, miss: 3 } }).misses, 3);
+  assert.equal(compactScore({ ...base, rank: 'A', statistics: { count_300: 300, count_miss: 2 } }).misses, 2);
+  assert.equal(compactScore({ ...base, rank: 'SH', statistics: {} }).rank, 'SH');
 });
 
 test('collects nearest players around the rank, skips self and missing users', async () => {

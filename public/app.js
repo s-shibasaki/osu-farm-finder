@@ -196,6 +196,18 @@ async function loadResults() {
   renderResults();
 }
 
+// "97.50%" with the typical grade and misses; hover shows how many players got each grade.
+function accCell(x) {
+  if (x.medianAcc == null) return '<td class="num acc">-</td>';
+  const breakdown = x.ranks.map((r) => `${r.rank} ${r.count}人`).join('・');
+  const title = breakdown
+    ? `似たプレイヤーのランク：${breakdown}`
+    : 'ランクとミス数は、次にデータを取り直したときから表示されます';
+  const grade = x.medianRank ? `<span class="grade g-${x.medianRank}">${x.medianRank}</span>` : '';
+  const misses = x.medianMisses == null ? '' : `<small>${x.medianMisses === 0 ? 'ノーミス' : `ミス${x.medianMisses}`}</small>`;
+  return `<td class="num acc" title="${esc(title)}"><strong>${x.medianAcc.toFixed(2)}%</strong> ${grade}<br>${misses}</td>`;
+}
+
 function renderResults() {
   const r = lastResult;
   if (!r) return;
@@ -257,6 +269,7 @@ function renderResults() {
         <td><span class="speed s-${x.speed}">${{ NM: '等速', DT: 'DT', HT: 'HT' }[x.speed]}</span></td>
         <td class="num"><div class="bar"><i style="width:${(x.players / maxPlayers) * 100}%"></i></div>${x.players}人</td>
         <td class="num" title="最小 ${x.minPp}pp ～ 最大 ${x.maxPp}pp"><strong>${x.medianPp}</strong></td>
+        ${accCell(x)}
         <td>${mods}</td>
         <td class="num">#${x.rankIfAdded}</td>
         <td class="num">+${x.ppGain.toFixed(1)}</td>
