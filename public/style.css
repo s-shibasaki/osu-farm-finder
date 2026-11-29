@@ -12,7 +12,7 @@
 }
 * { box-sizing: border-box; }
 body { font-family: system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; margin: 0; background: var(--bg); line-height: 1.6; }
-main, header.top, footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+main, header.top, footer { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
 
 header.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 24px; padding-bottom: 8px; }
 h1 { color: var(--accent); margin: 0; font-size: 1.7rem; }
@@ -68,7 +68,7 @@ th.sortable { cursor: pointer; user-select: none; }
 th.sortable::after { content: attr(data-dir); margin-left: 3px; color: var(--accent); }
 th.sortable:hover { color: var(--accent); }
 .num { text-align: right; white-space: nowrap; }
-td.map { display: flex; gap: 12px; align-items: center; min-width: 340px; }
+td.map { display: flex; gap: 12px; align-items: center; min-width: 300px; }
 td.map img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; background: #8882; }
 td.map a { color: inherit; text-decoration: none; }
 td.map a:hover .title { color: var(--accent); }
@@ -100,3 +100,7 @@ dialog h2 { margin-top: 0; font-size: 1.2rem; }
 .howto a { color: var(--accent); }
 #result-summary { margin-top: 0; }
 td.gain strong { color: var(--accent); }
+.acc small { color: var(--muted, #888); }
+.grade { display: inline-block; min-width: 1.6em; text-align: center; padding: 0 4px; border-radius: 5px; font-size: 0.8rem; font-weight: 700; color: #fff; }
+.g-SS { background: #e0a800; } .g-S { background: #f0b400; } .g-A { background: #4caf50; }
+.g-B { background: #2f8fdd; } .g-C { background: #9c5ad6; } .g-D { background: #e04848; }

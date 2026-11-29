@@ -138,7 +138,7 @@ Example for a player ranked about 37,000th in Japan (about 1,100pp). Players wer
 | "長さの上限" (Max length) | Filters by song length (without mods) |
 | "取得人数が○人以上" (At least N players) | Shows only maps that at least N similar players have in their top scores. Higher values give more reliable picks. |
 | "取り直し候補も表示" (Show retry candidates) | Uncheck to hide maps that are already in your top scores |
-| Column headers (★, length, players, median pp, rank if added, total pp gain, expected gain) | Click to sort; click again to reverse |
+| Column headers (★, length, players, median pp, accuracy guide, rank if added, total pp gain, expected gain) | Click to sort; click again to reverse |
 
 Example filtered to DT (1.5× speed):
 
@@ -154,6 +154,7 @@ Example filtered to DT (1.5× speed):
 | 速さ (Speed) | The speed at which similar players earned pp: normal (等速), DT (1.5×) or HT (0.75×), counted separately |
 | 取得人数 (Players) | How many similar players have this map in their top scores |
 | 中央値pp (Median pp) | Median pp those players earned. Hover to see the minimum and maximum. |
+| 目安の精度 (Accuracy guide) | The median accuracy and miss count of those players' scores on this map, and their middle grade (SS, S, A, B, C, D): a guide to the accuracy and grade needed for the median pp. Hover to see how many players got each grade. See step 7 below. |
 | よく使われる Mod (Common mods) | Mod combinations used and how many players used them (NM = no mod) |
 | 入る順位 (Rank if added) | Where a score with the median pp would land in your top scores |
 | 増える総pp (Total pp gain) | How much your total pp would rise with a score worth the median pp (see step 5 below). Retry candidates gain less than new maps at the same rank, because the new score replaces your current one. |
@@ -171,6 +172,7 @@ The list is not sorted by total pp gain alone, because that puts high-star maps 
 4. Maps already in your top scores are kept as "retry candidates" only if your pp is below 85% of the similar players' median.
 5. "Total pp gain" follows how osu! calculates total pp: your top scores are sorted by pp, and the n-th score counts for its pp × 0.95^(n−1). The tool shows the difference in that sum with and without a score worth the median pp. osu! counts only your best score per map, so if you already have a score on the map, the new score replaces it. The small bonus for the number of maps played does not change when one score is added, so it is left out.
 6. "Expected gain" is the total pp gain from step 5 multiplied by the share of similar players who have the map (players ÷ number of similar players).
+7. "Accuracy guide" comes from the similar players' actual scores on the map. Accuracy and misses are medians; the grade is the middle one when all grades are lined up from best to worst (SS, S, A, B, C, D). Silver grades from HD or FL (SSH, SH) count as SS and S. The same pp can come from different mixes of accuracy and misses, so treat it as a guide. Data cached by earlier versions has no grade or miss count, so only accuracy is shown until that data is refreshed (up to 3 days). To see them right away, click "一時保存データを削除" (Delete cached data) and search again.
 
 ### 5. Stop the tool
 

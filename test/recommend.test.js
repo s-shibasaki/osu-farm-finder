@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recommend, speedOf, weightedPp, totalPpGain } from '../src/recommend.js';
+import { recommend, speedOf, weightedPp, totalPpGain, gradeOf } from '../src/recommend.js';
 
 const sc = (beatmapId, pp, mods = [], extra = {}) => ({
   beatmapId, beatmapsetId: extra.set ?? beatmapId * 10, artist: 'A', title: 'T' + beatmapId,
   version: 'v', stars: extra.stars ?? 5, length: extra.length ?? 90, bpm: 180, mods, pp,
+  ...(extra.acc != null ? { accuracy: extra.acc, rank: extra.rank, misses: extra.misses } : {}),
 });
 
 // Me: maps 1..10. Similar players (s1..s5) share maps 1..5 and all have map 100 (NM) and 200 (DT).
@@ -130,4 +131,40 @@ test('a rewarding map taken by few players ranks below a decent map taken by man
   assert.ok(m60.ppGain > m50.ppGain, 'map 60 would add more pp if you got it');
   assert.ok(m50.expectedGain > m60.expectedGain, 'but map 50 is more likely');
   assert.equal(r.rows[0].beatmapId, 50);
+});
+
+test('gradeOf merges silver grades', () => {
+  assert.equal(gradeOf('XH'), 'SS');
+  assert.equal(gradeOf('X'), 'SS');
+  assert.equal(gradeOf('SH'), 'S');
+  assert.equal(gradeOf('A'), 'A');
+});
+
+test('rows show the accuracy, misses and grade similar players got', () => {
+  const d = data();
+  const plays = [
+    { acc: 0.99, rank: 'SH', misses: 0 },
+    { acc: 0.97, rank: 'A', misses: 2 },
+    { acc: 0.98, rank: 'S', misses: 0 },
+    { acc: 0.95, rank: 'A', misses: 3 },
+    { acc: 0.96, rank: 'B', misses: 5 },
+  ];
+  d.neighbors.slice(0, 5).forEach((n, i) => {
+    n.best = n.best.map((s) => (s.beatmapId === 100 ? sc(100, s.pp, [], plays[i]) : s));
+  });
+  const r = recommend(d, { minPlayers: 3 });
+  const m100 = r.rows.find((x) => x.beatmapId === 100);
+  assert.equal(m100.medianAcc, 97);
+  assert.equal(m100.medianMisses, 2);
+  assert.equal(m100.medianRank, 'A'); // S, S, A, A, B -> the middle one is A
+  assert.deepEqual(m100.ranks, [{ rank: 'S', count: 2 }, { rank: 'A', count: 2 }, { rank: 'B', count: 1 }]);
+});
+
+test('scores cached without accuracy data give nulls instead of errors', () => {
+  const r = recommend(data(), { minPlayers: 3 });
+  const m100 = r.rows.find((x) => x.beatmapId === 100);
+  assert.equal(m100.medianAcc, null);
+  assert.equal(m100.medianMisses, null);
+  assert.equal(m100.medianRank, null);
+  assert.deepEqual(m100.ranks, []);
 });
